@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "shadow-strike-v2";
+const CACHE_NAME = "shadow-strike-v3";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,11 +7,10 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./game.js",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
-// Install and cache game files
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -20,7 +19,6 @@ self.addEventListener("install", event => {
   );
 });
 
-// Activate and remove old caches
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -33,15 +31,12 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Offline-first game loading
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
     caches.match(event.request).then(cachedResponse => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+      if (cachedResponse) return cachedResponse;
 
       return fetch(event.request).then(response => {
         if (response.ok) {
@@ -55,6 +50,7 @@ self.addEventListener("fetch", event => {
         if (event.request.mode === "navigate") {
           return caches.match("./index.html");
         }
+
         return new Response("Offline: resource unavailable.", {
           status: 503
         });
